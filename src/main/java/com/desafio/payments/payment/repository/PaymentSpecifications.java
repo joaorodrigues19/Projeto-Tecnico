@@ -40,14 +40,14 @@ public final class PaymentSpecifications {
     private static Specification<Payment> hasCustomerEmail(String email) {
         return (root, query, cb) -> email == null || email.isBlank()
                 ? null
-                : cb.equal(cb.lower(root.get("customerEmail")), email.trim().toLowerCase());
+                : cb.equal(cb.lower(root.<String>get("customerEmail")), email.trim().toLowerCase());
     }
 
     private static Specification<Payment> createdFrom(Instant from) {
-        return (root, query, cb) -> from == null ? null : cb.greaterThanOrEqualTo(root.get("createdAt"), from);
+        return (root, query, cb) -> from == null ? null : cb.greaterThanOrEqualTo(root.<Instant>get("createdAt"), from);
     }
 
     private static Specification<Payment> createdBefore(Instant to) {
-        return (root, query, cb) -> to == null ? null : cb.lessThan(root.get("createdAt"), to);
+        return (root, query, cb) -> to == null ? null : cb.lessThan(root.<Instant>get("createdAt"), to);
     }
 }
