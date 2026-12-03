@@ -1,0 +1,57 @@
+spring:
+  application:
+    name: payments-api
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:payments}
+    username: ${DB_USER:payments}
+    password: ${DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+  jackson:
+    default-property-inclusion: non_null
+  mvc:
+    problemdetails:
+      enabled: true
+
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-stacktrace: never
+    include-message: never
+
+gateway:
+  base-url: ${GATEWAY_BASE_URL:https://www.juntosefaz.com.br/gateway/api/v1}
+  token: ${GATEWAY_TOKEN:}
+  timeout-ms: ${GATEWAY_TIMEOUT_MS:5000}
+
+security:
+  api-key: ${API_KEY:}
+  webhook-secret: ${WEBHOOK_SECRET:}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha
+  api-docs:
+    path: /v3/api-docs
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+# Logs estruturados (JSON) podem ser ativados com a variável
+# LOGGING_STRUCTURED_FORMAT_CONSOLE=ecs (já definida no docker-compose.yml).
+logging:
+  level:
+    com.desafio.payments: INFO
