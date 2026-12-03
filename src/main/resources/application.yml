@@ -8,7 +8,8 @@ spring:
   jpa:
     open-in-view: false
     hibernate:
-      ddl-auto: validate
+      # O esquema é criado e versionado pelo Flyway (src/main/resources/db/migration).
+      ddl-auto: none
     properties:
       hibernate:
         jdbc:
