@@ -5,6 +5,7 @@ import com.desafio.payments.payment.domain.InvalidStatusTransitionException;
 import com.desafio.payments.payment.service.IdempotencyConflictException;
 import com.desafio.payments.payment.service.PaymentGatewayFailureException;
 import com.desafio.payments.payment.service.PaymentNotFoundException;
+import com.desafio.payments.webhook.InvalidWebhookSignatureException;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import org.slf4j.Logger;
@@ -160,6 +161,13 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             response.header(HttpHeaders.RETRY_AFTER, "60");
         }
         return response.body(problem);
+    }
+
+    @ExceptionHandler(InvalidWebhookSignatureException.class)
+    public ResponseEntity<ProblemDetail> handleInvalidSignature(InvalidWebhookSignatureException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, ex.getMessage());
+        problem.setTitle("Assinatura inválida");
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(problem);
     }
 
     @ExceptionHandler(Exception.class)
