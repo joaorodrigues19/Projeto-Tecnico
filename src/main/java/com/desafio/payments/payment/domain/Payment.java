@@ -23,10 +23,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
-/**
- * Pagamento de um pedido da loja. Toda mudança de status passa por {@link #transitionTo},
- * que aplica as regras de {@link PaymentStatus} e grava o histórico.
- */
 @Entity
 @Table(name = "payments")
 public class Payment {
@@ -91,7 +87,6 @@ public class Payment {
     private List<PaymentStatusHistory> history = new ArrayList<>();
 
     protected Payment() {
-        // exigido pelo JPA
     }
 
     public static Payment create(BigDecimal amount,
@@ -118,11 +113,6 @@ public class Payment {
         return payment;
     }
 
-    /**
-     * Muda o status validando a transição. Transição para o mesmo status é ignorada.
-     *
-     * @return true se o status mudou
-     */
     public boolean transitionTo(PaymentStatus target, String reason) {
         Objects.requireNonNull(target, "target");
         if (target == status) {
@@ -141,7 +131,6 @@ public class Payment {
         return true;
     }
 
-    /** Valida, sem alterar nada, se a transição seria aceita. */
     public void ensureCanTransitionTo(PaymentStatus target) {
         if (!status.canTransitionTo(target)) {
             throw new InvalidStatusTransitionException(id, status, target);

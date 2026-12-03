@@ -8,7 +8,6 @@ spring:
   jpa:
     open-in-view: false
     hibernate:
-      # O esquema é criado e versionado pelo Flyway (src/main/resources/db/migration).
       ddl-auto: none
     properties:
       hibernate:
@@ -51,8 +50,6 @@ management:
       exposure:
         include: health,info
 
-# Logs estruturados (JSON) podem ser ativados com a variável
-# LOGGING_STRUCTURED_FORMAT_CONSOLE=ecs (já definida no docker-compose.yml).
 logging:
   level:
     com.desafio.payments: INFO

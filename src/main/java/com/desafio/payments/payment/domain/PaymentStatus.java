@@ -5,18 +5,6 @@ import java.util.EnumSet;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * Estados possíveis de um pagamento e as transições permitidas entre eles.
- *
- * <pre>
- * PENDING  -> APPROVED | DECLINED | FAILED | CANCELLED | EXPIRED
- * FAILED   -> PENDING (nova tentativa)
- * APPROVED -> REFUNDED
- * DECLINED, CANCELLED, REFUNDED, EXPIRED são estados finais.
- * </pre>
- *
- * O gateway de staging não valida transições, por isso esta regra vive na nossa API.
- */
 public enum PaymentStatus {
     PENDING,
     APPROVED,

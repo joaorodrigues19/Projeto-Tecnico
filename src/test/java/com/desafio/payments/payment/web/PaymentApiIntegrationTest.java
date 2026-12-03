@@ -96,8 +96,6 @@ class PaymentApiIntegrationTest {
         return objectMapper.readTree(result.getResponse().getContentAsString());
     }
 
-    // ---------- criação ----------
-
     @Test
     void createsApprovedPixPayment() throws Exception {
         gatewayReturns("payments_aaa", "approved");
@@ -180,8 +178,6 @@ class PaymentApiIntegrationTest {
                 .andExpect(status().isUnauthorized());
     }
 
-    // ---------- idempotência ----------
-
     @Test
     void sameIdempotencyKeyReturnsSamePaymentWithoutChargingTwice() throws Exception {
         gatewayReturns("payments_ccc", "approved");
@@ -220,8 +216,6 @@ class PaymentApiIntegrationTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors[0].field").value("Idempotency-Key"));
     }
-
-    // ---------- falhas do gateway ----------
 
     @Test
     void gatewayUnavailableMarksPaymentFailedAndReturns503() throws Exception {
@@ -285,8 +279,6 @@ class PaymentApiIntegrationTest {
                 .andExpect(jsonPath("$[*].toStatus", org.hamcrest.Matchers.contains("PENDING", "FAILED", "PENDING", "APPROVED")));
     }
 
-    // ---------- consulta ----------
-
     @Test
     void getsPaymentById() throws Exception {
         gatewayReturns("payments_fff", "approved");
@@ -337,8 +329,6 @@ class PaymentApiIntegrationTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors[0].field").value("size"));
     }
-
-    // ---------- cancelamento e estorno ----------
 
     @Test
     void refundsApprovedPayment() throws Exception {
@@ -395,8 +385,6 @@ class PaymentApiIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("CANCELLED"));
     }
-
-    // ---------- documentação ----------
 
     @Test
     void openApiDocsArePublic() throws Exception {

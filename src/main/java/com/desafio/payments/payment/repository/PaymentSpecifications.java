@@ -7,9 +7,6 @@ import org.springframework.data.jpa.domain.Specification;
 
 import java.time.Instant;
 
-/**
- * Filtros opcionais da listagem de pagamentos. Filtros nulos são ignorados.
- */
 public final class PaymentSpecifications {
 
     private PaymentSpecifications() {

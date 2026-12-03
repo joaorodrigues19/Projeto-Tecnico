@@ -28,13 +28,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/**
- * Regras de negócio dos pagamentos.
- *
- * <p>A chamada ao gateway acontece fora de transação de banco: primeiro o pagamento é salvo como
- * PENDING, depois o gateway é chamado e, por fim, o resultado é gravado. Assim uma lentidão do
- * gateway não segura conexões com o banco, e nenhum pagamento enviado fica sem registro.</p>
- */
 @Service
 public class PaymentService {
 
@@ -81,7 +74,6 @@ public class PaymentService {
                     idempotencyKey,
                     requestHash)));
         } catch (DataIntegrityViolationException e) {
-            // Duas requisições simultâneas com a mesma Idempotency-Key: a segunda cai aqui.
             if (idempotencyKey == null) {
                 throw e;
             }
@@ -125,7 +117,6 @@ public class PaymentService {
                 reasonOrDefault(reason, "Estorno solicitado"));
     }
 
-    /** Reenvia ao gateway um pagamento que ficou FAILED. */
     public Payment retry(UUID id) {
         Payment payment = tx.execute(status -> {
             Payment p = findById(id);
@@ -136,12 +127,6 @@ public class PaymentService {
         return submitToGateway(payment, null);
     }
 
-    /**
-     * Atualiza o status a partir de uma notificação do gateway (webhook).
-     * Deve ser chamado dentro de uma transação.
-     *
-     * @return true se o status mudou
-     */
     public boolean applyGatewayStatus(Payment payment, PaymentStatus target, String reason) {
         if (!payment.getStatus().canTransitionTo(target)) {
             log.warn("Webhook ignorado: pagamento {} está {} e não pode ir para {}",
@@ -189,7 +174,6 @@ public class PaymentService {
             try {
                 gatewayClient.performAction(current.getGatewayPaymentId(), action, reason);
             } catch (GatewayException e) {
-                // O status local não muda: a operação não foi confirmada pelo gateway.
                 throw new PaymentGatewayFailureException(id, current.getStatus(), e);
             }
         }

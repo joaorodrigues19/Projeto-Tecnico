@@ -5,9 +5,6 @@ import com.desafio.payments.payment.domain.PaymentStatus;
 import java.util.Locale;
 import java.util.Optional;
 
-/**
- * Converte o status textual do gateway para o status interno.
- */
 public final class GatewayStatusMapper {
 
     private GatewayStatusMapper() {

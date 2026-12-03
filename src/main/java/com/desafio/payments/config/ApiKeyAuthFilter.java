@@ -19,10 +19,6 @@ import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 
-/**
- * Exige o cabeçalho X-API-Key em todas as rotas /api/**.
- * Swagger, health check e webhooks (que têm assinatura própria) ficam de fora.
- */
 @Component
 @Order(1)
 public class ApiKeyAuthFilter extends OncePerRequestFilter {

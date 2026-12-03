@@ -15,9 +15,6 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
 
-/**
- * Registro de cada mudança de status de um pagamento (trilha de auditoria).
- */
 @Entity
 @Table(name = "payment_status_history")
 public class PaymentStatusHistory {
@@ -45,7 +42,6 @@ public class PaymentStatusHistory {
     private Instant createdAt;
 
     protected PaymentStatusHistory() {
-        // exigido pelo JPA
     }
 
     PaymentStatusHistory(Payment payment, PaymentStatus fromStatus, PaymentStatus toStatus, String reason) {

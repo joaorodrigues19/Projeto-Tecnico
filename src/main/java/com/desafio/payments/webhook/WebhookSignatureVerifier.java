@@ -10,10 +10,6 @@ import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
 import java.util.HexFormat;
 
-/**
- * Valida a assinatura HMAC-SHA256 do corpo bruto do webhook.
- * Formato esperado do cabeçalho: {@code X-Webhook-Signature: sha256=<hex>}.
- */
 @Component
 public class WebhookSignatureVerifier {
 
@@ -37,7 +33,6 @@ public class WebhookSignatureVerifier {
         } catch (IllegalArgumentException e) {
             return false;
         }
-        // Comparação em tempo constante para não vazar informação por tempo de resposta.
         return MessageDigest.isEqual(hmac(rawBody), provided);
     }
 

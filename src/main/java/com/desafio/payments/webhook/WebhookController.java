@@ -71,7 +71,6 @@ public class WebhookController {
         try {
             return webhookService.process(rawBody, signature);
         } catch (DataIntegrityViolationException e) {
-            // Mesmo evento chegando em paralelo: o outro processamento já gravou.
             log.info("Webhook processado em paralelo por outra requisição");
             return new WebhookAckResponse(webhookService.eventIdOf(rawBody), WebhookResult.DUPLICATE);
         }

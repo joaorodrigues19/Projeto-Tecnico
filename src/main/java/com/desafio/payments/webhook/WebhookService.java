@@ -17,10 +17,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 
-/**
- * Processa notificações de status do gateway: valida a assinatura, descarta eventos repetidos
- * e aplica a mudança de status respeitando as regras de transição.
- */
 @Service
 public class WebhookService {
 
@@ -64,7 +60,6 @@ public class WebhookService {
         return new WebhookAckResponse(event.id(), result);
     }
 
-    /** Extrai o id do evento sem validar; usado só para montar respostas. */
     public String eventIdOf(String rawBody) {
         try {
             WebhookEventRequest event = objectMapper.readValue(rawBody, WebhookEventRequest.class);

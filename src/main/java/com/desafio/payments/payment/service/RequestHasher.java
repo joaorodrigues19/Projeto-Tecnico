@@ -9,10 +9,6 @@ import java.util.HexFormat;
 import java.util.Locale;
 import java.util.Objects;
 
-/**
- * Gera um hash SHA-256 dos dados de criação, usado para detectar reuso da
- * mesma Idempotency-Key com um corpo diferente.
- */
 final class RequestHasher {
 
     private RequestHasher() {

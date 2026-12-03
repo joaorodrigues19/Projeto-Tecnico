@@ -5,9 +5,6 @@ import com.desafio.payments.payment.domain.PaymentStatus;
 
 import java.util.UUID;
 
-/**
- * A operação no gateway falhou. Carrega o pagamento afetado para o cliente saber em que estado ele ficou.
- */
 public class PaymentGatewayFailureException extends RuntimeException {
 
     private final UUID paymentId;

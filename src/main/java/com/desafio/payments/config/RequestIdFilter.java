@@ -14,10 +14,6 @@ import java.io.IOException;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
-/**
- * Coloca um identificador em cada requisição (cabeçalho X-Request-Id) e no MDC dos logs,
- * para correlacionar todas as linhas de log de uma mesma chamada.
- */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class RequestIdFilter extends OncePerRequestFilter {
@@ -31,7 +27,6 @@ public class RequestIdFilter extends OncePerRequestFilter {
                                     HttpServletResponse response,
                                     FilterChain chain) throws ServletException, IOException {
         String incoming = request.getHeader(HEADER);
-        // Aceita o ID do cliente só se for seguro (evita injeção de texto nos logs).
         String requestId = incoming != null && SAFE_ID.matcher(incoming).matches()
                 ? incoming
                 : UUID.randomUUID().toString();

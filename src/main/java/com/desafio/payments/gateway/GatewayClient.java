@@ -17,10 +17,6 @@ import java.io.IOException;
 import java.util.Map;
 import java.util.function.Supplier;
 
-/**
- * Cliente HTTP do Gateway Juntos Se Faz (staging).
- * Toda falha é convertida em {@link GatewayException} com uma classificação clara.
- */
 @Component
 public class GatewayClient {
 

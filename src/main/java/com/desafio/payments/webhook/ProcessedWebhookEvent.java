@@ -12,9 +12,6 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
 
-/**
- * Evento de webhook já recebido. A restrição única em event_id garante idempotência.
- */
 @Entity
 @Table(name = "processed_webhook_events")
 public class ProcessedWebhookEvent {
@@ -40,7 +37,6 @@ public class ProcessedWebhookEvent {
     private Instant receivedAt;
 
     protected ProcessedWebhookEvent() {
-        // exigido pelo JPA
     }
 
     public ProcessedWebhookEvent(String eventId, String eventType, String gatewayPaymentId, WebhookResult result) {
