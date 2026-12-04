@@ -4,6 +4,7 @@ import com.desafio.payments.gateway.GatewayClient;
 import com.desafio.payments.gateway.GatewayException;
 import com.desafio.payments.gateway.dto.GatewayPaymentRequest;
 import com.desafio.payments.gateway.dto.GatewayPaymentResponse;
+import com.desafio.payments.payment.domain.Payment;
 import com.desafio.payments.payment.domain.PaymentStatus;
 import com.desafio.payments.payment.repository.PaymentRepository;
 import com.desafio.payments.webhook.ProcessedWebhookEventRepository;
@@ -21,6 +22,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.util.UUID;
 
@@ -73,6 +76,13 @@ class PaymentApiIntegrationTest {
 
     @MockitoBean
     private GatewayClient gatewayClient;
+
+    private TransactionTemplate tx;
+
+    @Autowired
+    void setTransactionManager(PlatformTransactionManager transactionManager) {
+        this.tx = new TransactionTemplate(transactionManager);
+    }
 
     @BeforeEach
     void cleanDatabase() {
@@ -360,6 +370,30 @@ class PaymentApiIntegrationTest {
                 .andExpect(jsonPath("$.status").value("REFUNDED"));
 
         verify(gatewayClient).performAction("payments_hhh", GatewayClient.Action.REFUND, "Cliente pediu");
+    }
+
+    @Test
+    void refundIsConflictWhenPaymentWasRefundedConcurrently() throws Exception {
+        gatewayReturns("payments_race", "approved");
+        UUID id = UUID.fromString(createPayment(VALID_PIX).get("id").asText());
+        when(gatewayClient.performAction(eq("payments_race"), eq(GatewayClient.Action.REFUND), anyString()))
+                .thenAnswer(invocation -> {
+                    // Simula outra requisição concluindo o estorno enquanto o gateway respondia.
+                    tx.executeWithoutResult(status -> {
+                        Payment p = paymentRepository.findById(id).orElseThrow();
+                        p.transitionTo(PaymentStatus.REFUNDED, "Estorno concorrente");
+                        paymentRepository.save(p);
+                    });
+                    return new GatewayPaymentResponse("payments_race", "refunded", null, "staging", true);
+                });
+
+        mvc.perform(authed(post(BASE + "/" + id + "/refund")))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.currentStatus").value("REFUNDED"))
+                .andExpect(jsonPath("$.targetStatus").value("REFUNDED"));
+
+        mvc.perform(authed(get(BASE + "/" + id + "/history")))
+                .andExpect(jsonPath("$[*].toStatus", org.hamcrest.Matchers.contains("PENDING", "APPROVED", "REFUNDED")));
     }
 
     @Test
