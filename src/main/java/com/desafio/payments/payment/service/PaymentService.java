@@ -118,6 +118,7 @@ public class PaymentService {
     public Payment retry(UUID id) {
         Payment payment = tx.execute(status -> {
             Payment p = findById(id);
+            p.ensureCanTransitionTo(PaymentStatus.PENDING);
             p.transitionTo(PaymentStatus.PENDING, "Nova tentativa solicitada");
             return paymentRepository.save(p);
         });

@@ -280,6 +280,24 @@ class PaymentApiIntegrationTest {
     }
 
     @Test
+    void retryOfPendingPaymentIsConflictAndDoesNotCallGateway() throws Exception {
+        gatewayReturns("payments_retry", "pending");
+        String id = createPayment(VALID_PIX).get("id").asText();
+
+        mvc.perform(authed(post(BASE + "/" + id + "/retry")))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.currentStatus").value("PENDING"))
+                .andExpect(jsonPath("$.targetStatus").value("PENDING"));
+
+        verify(gatewayClient, times(1)).createPayment(any());
+        assertThat(paymentRepository.findById(UUID.fromString(id))).get()
+                .satisfies(p -> {
+                    assertThat(p.getStatus()).isEqualTo(PaymentStatus.PENDING);
+                    assertThat(p.getGatewayPaymentId()).isEqualTo("payments_retry");
+                });
+    }
+
+    @Test
     void getsPaymentById() throws Exception {
         gatewayReturns("payments_fff", "approved");
         String id = createPayment(VALID_PIX).get("id").asText();
