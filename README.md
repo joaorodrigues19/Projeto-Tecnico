@@ -278,4 +278,11 @@ Os testes usam H2 em memória (modo PostgreSQL) e um gateway simulado, então n�
 
 ## Link da API hospedada
 
-Não há deploy público. A API roda localmente: foi validada com o Maven Wrapper e um PostgreSQL 16 instalado na máquina (seção 2B), mas também pode ser executada via Docker Compose (seção 2A).
+API hospedada no Render (plano gratuito), com banco PostgreSQL do próprio Render:
+
+- **API:** https://payments-api-09m1.onrender.com
+- **Swagger UI:** https://payments-api-09m1.onrender.com/swagger-ui.html
+
+Observações:
+- A instância gratuita hiberna após 15 minutos sem uso, então a primeira requisição pode levar cerca de 1 minuto.
+- A chave de acesso (`X-API-Key`) do ambiente hospedado foi enviada no e-mail de entrega.
