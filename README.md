@@ -260,6 +260,11 @@ Os testes usam H2 em memória (modo PostgreSQL) e um gateway simulado, então n�
 - **API** (`MockMvc` + banco): criação, validação (400), autenticação (401), idempotência (replay e conflito), falha do gateway (502/503 com `FAILED`), retry, consulta, 404, UUID inválido, filtros, paginação, cancelamento, estorno e transições inválidas (409).
 - **Webhooks:** assinatura válida e inválida, evento duplicado, transição ignorada, pagamento desconhecido e campos obrigatórios.
 
+## Limitações conhecidas
+
+- **Timeout de leitura do gateway vira `FAILED`.** Quando o gateway não responde a tempo, o pagamento é marcado como `FAILED` e pode ser reenviado com `retry`. Mas "sem resposta" não garante "não criado": se a requisição chegou ao gateway antes do timeout, o pagamento pode existir lá. O ideal seria manter o pagamento `PENDING` ("aguardando confirmação do gateway") e, antes de reenviar, consultar o gateway por `reference` (`GET /payments?reference=<id local>`, o UUID que a API já envia). O ambiente de staging não tem persistência e não filtra registros reais nessa consulta, por isso ela não foi implementada.
+- **Cancelamento e estorno simultâneos.** Duas requisições de `cancel` ou `refund` ao mesmo tempo ainda podem chamar o gateway duas vezes antes de uma delas receber 409. A solução seria reservar a operação antes de chamar o gateway, com estados intermediários `REFUNDING`/`CANCELLING` gravados com lock otimista (só quem conseguir gravar chama o gateway), ou aceitar `Idempotency-Key` também nesses endpoints.
+
 ## Segurança
 
 - Credenciais apenas em variáveis de ambiente; `.env.example` sem segredos.
