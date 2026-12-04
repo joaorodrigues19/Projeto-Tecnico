@@ -6,6 +6,7 @@ import com.desafio.payments.payment.service.IdempotencyConflictException;
 import com.desafio.payments.payment.service.PaymentGatewayFailureException;
 import com.desafio.payments.payment.service.PaymentNotFoundException;
 import com.desafio.payments.webhook.InvalidWebhookSignatureException;
+import com.desafio.payments.webhook.WebhookNotApplicableException;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import lombok.extern.slf4j.Slf4j;
@@ -163,6 +164,13 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, ex.getMessage());
         problem.setTitle("Assinatura inválida");
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(problem);
+    }
+
+    @ExceptionHandler(WebhookNotApplicableException.class)
+    public ResponseEntity<ProblemDetail> handleWebhookNotApplicable(WebhookNotApplicableException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+        problem.setTitle(ex.getTitle());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(problem);
     }
 
     @ExceptionHandler(Exception.class)

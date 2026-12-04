@@ -60,14 +60,14 @@ public class WebhookService {
     private WebhookResult apply(WebhookEventRequest event) {
         Optional<PaymentStatus> target = GatewayStatusMapper.toPaymentStatus(event.data().status());
         if (target.isEmpty()) {
-            log.warn("Webhook {} com status desconhecido '{}'", event.id(), event.data().status());
-            return WebhookResult.IGNORED;
+            log.warn("Webhook {} com status desconhecido '{}'; não gravado", event.id(), event.data().status());
+            throw WebhookNotApplicableException.unknownStatus(event.data().status());
         }
 
         Optional<Payment> payment = paymentRepository.findByGatewayPaymentId(event.data().id());
         if (payment.isEmpty()) {
-            log.warn("Webhook {} para pagamento desconhecido gatewayId={}", event.id(), event.data().id());
-            return WebhookResult.IGNORED;
+            log.warn("Webhook {} para pagamento desconhecido gatewayId={}; não gravado", event.id(), event.data().id());
+            throw WebhookNotApplicableException.paymentNotFound(event.data().id());
         }
 
         boolean changed = paymentService.applyGatewayStatus(

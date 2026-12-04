@@ -41,6 +41,8 @@ public class WebhookController {
 
                     É idempotente: o mesmo `id` de evento só é aplicado uma vez (repetições retornam `DUPLICATE`).
                     Transições não permitidas (ex.: REFUNDED → APPROVED) são registradas e ignoradas (`IGNORED`).
+                    Se o pagamento ainda não é conhecido (ou o status não é reconhecido), responde 409 sem gravar
+                    o evento, para que o gateway reenvie mais tarde.
 
                     Para gerar a assinatura no terminal:
                     `printf '%s' "$BODY" | openssl dgst -sha256 -hmac "$WEBHOOK_SECRET" | sed 's/^.* //'`""",
@@ -58,6 +60,8 @@ public class WebhookController {
     @ApiResponse(responseCode = "400", description = "Corpo inválido ou campos obrigatórios ausentes",
             content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     @ApiResponse(responseCode = "401", description = "Assinatura ausente ou inválida",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "409", description = "Pagamento ainda não encontrado ou status desconhecido; evento não gravado, reenviar depois",
             content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     public WebhookAckResponse receive(
             @RequestBody String rawBody,

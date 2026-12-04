@@ -156,12 +156,51 @@ class WebhookIntegrationTest {
     }
 
     @Test
-    void unknownPaymentIsIgnored() throws Exception {
+    void unknownPaymentIsConflictAndNotRecorded() throws Exception {
         String body = event("evt_5", "payments_inexistente", "approved");
 
         mvc.perform(post(WEBHOOK).contentType(MediaType.APPLICATION_JSON).content(body)
                         .header(WebhookSignatureVerifier.HEADER, signer.sign(body)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.title").value("Pagamento ainda não encontrado"));
+
+        assertThat(eventRepository.count()).isZero();
+    }
+
+    @Test
+    void eventResentAfterPaymentExistsIsProcessed() throws Exception {
+        String body = event("evt_6", "payments_wh6", "approved");
+
+        mvc.perform(post(WEBHOOK).contentType(MediaType.APPLICATION_JSON).content(body)
+                        .header(WebhookSignatureVerifier.HEADER, signer.sign(body)))
+                .andExpect(status().isConflict());
+
+        UUID id = createPendingPayment("payments_wh6");
+
+        mvc.perform(post(WEBHOOK).contentType(MediaType.APPLICATION_JSON).content(body)
+                        .header(WebhookSignatureVerifier.HEADER, signer.sign(body)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.result").value("IGNORED"));
+                .andExpect(jsonPath("$.result").value("PROCESSED"));
+
+        assertThat(paymentRepository.findById(id)).get()
+                .extracting(p -> p.getStatus())
+                .isEqualTo(PaymentStatus.APPROVED);
+        assertThat(eventRepository.count()).isEqualTo(1);
+    }
+
+    @Test
+    void unknownStatusIsConflictAndNotRecorded() throws Exception {
+        UUID id = createPendingPayment("payments_wh7");
+        String body = event("evt_7", "payments_wh7", "status_novo");
+
+        mvc.perform(post(WEBHOOK).contentType(MediaType.APPLICATION_JSON).content(body)
+                        .header(WebhookSignatureVerifier.HEADER, signer.sign(body)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.title").value("Status desconhecido"));
+
+        assertThat(eventRepository.count()).isZero();
+        assertThat(paymentRepository.findById(id)).get()
+                .extracting(p -> p.getStatus())
+                .isEqualTo(PaymentStatus.PENDING);
     }
 }
