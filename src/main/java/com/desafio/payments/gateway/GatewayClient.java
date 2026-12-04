@@ -3,8 +3,8 @@ package com.desafio.payments.gateway;
 import com.desafio.payments.gateway.GatewayException.Kind;
 import com.desafio.payments.gateway.dto.GatewayPaymentRequest;
 import com.desafio.payments.gateway.dto.GatewayPaymentResponse;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpRequest;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.ClientHttpResponse;
@@ -17,10 +17,10 @@ import java.io.IOException;
 import java.util.Map;
 import java.util.function.Supplier;
 
+@Slf4j
 @Component
+@RequiredArgsConstructor
 public class GatewayClient {
-
-    private static final Logger log = LoggerFactory.getLogger(GatewayClient.class);
 
     public enum Action {
         CANCEL("cancel"),
@@ -39,11 +39,6 @@ public class GatewayClient {
 
     private final RestClient restClient;
     private final GatewayProperties properties;
-
-    public GatewayClient(RestClient gatewayRestClient, GatewayProperties properties) {
-        this.restClient = gatewayRestClient;
-        this.properties = properties;
-    }
 
     public GatewayPaymentResponse createPayment(GatewayPaymentRequest request) {
         return execute("POST /payments", () -> restClient.post()

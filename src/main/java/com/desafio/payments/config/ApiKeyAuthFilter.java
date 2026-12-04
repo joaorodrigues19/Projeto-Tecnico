@@ -5,8 +5,7 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -19,12 +18,12 @@ import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 
+@Slf4j
 @Component
 @Order(1)
 public class ApiKeyAuthFilter extends OncePerRequestFilter {
 
     public static final String HEADER = "X-API-Key";
-    private static final Logger log = LoggerFactory.getLogger(ApiKeyAuthFilter.class);
 
     private final byte[] expectedKey;
     private final ObjectMapper objectMapper;

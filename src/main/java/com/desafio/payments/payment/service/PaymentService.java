@@ -14,8 +14,7 @@ import com.desafio.payments.payment.repository.PaymentSpecifications;
 import com.desafio.payments.payment.repository.PaymentStatusHistoryRepository;
 import com.desafio.payments.payment.web.dto.CreatePaymentRequest;
 import com.desafio.payments.payment.web.dto.SimulatedStatus;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -28,10 +27,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+@Slf4j
 @Service
 public class PaymentService {
-
-    private static final Logger log = LoggerFactory.getLogger(PaymentService.class);
 
     private final PaymentRepository paymentRepository;
     private final PaymentStatusHistoryRepository historyRepository;

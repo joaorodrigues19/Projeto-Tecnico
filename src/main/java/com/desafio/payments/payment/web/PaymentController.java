@@ -19,6 +19,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -42,16 +43,13 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/api/v1/payments")
 @Tag(name = "Pagamentos", description = "Criação, consulta e ciclo de vida dos pagamentos")
+@RequiredArgsConstructor
 public class PaymentController {
 
     static final String IDEMPOTENCY_HEADER = "Idempotency-Key";
     private static final int MAX_PAGE_SIZE = 100;
 
     private final PaymentService paymentService;
-
-    public PaymentController(PaymentService paymentService) {
-        this.paymentService = paymentService;
-    }
 
     @PostMapping
     @Operation(

@@ -10,35 +10,23 @@ import com.desafio.payments.webhook.dto.WebhookAckResponse;
 import com.desafio.payments.webhook.dto.WebhookEventRequest;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 
+@Slf4j
 @Service
+@RequiredArgsConstructor
 public class WebhookService {
-
-    private static final Logger log = LoggerFactory.getLogger(WebhookService.class);
 
     private final WebhookSignatureVerifier signatureVerifier;
     private final ProcessedWebhookEventRepository eventRepository;
     private final PaymentRepository paymentRepository;
     private final PaymentService paymentService;
     private final ObjectMapper objectMapper;
-
-    public WebhookService(WebhookSignatureVerifier signatureVerifier,
-                          ProcessedWebhookEventRepository eventRepository,
-                          PaymentRepository paymentRepository,
-                          PaymentService paymentService,
-                          ObjectMapper objectMapper) {
-        this.signatureVerifier = signatureVerifier;
-        this.eventRepository = eventRepository;
-        this.paymentRepository = paymentRepository;
-        this.paymentService = paymentService;
-        this.objectMapper = objectMapper;
-    }
 
     @Transactional
     public WebhookAckResponse process(String rawBody, String signature) {
