@@ -11,12 +11,17 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.time.Instant;
 import java.util.UUID;
 
 @Entity
 @Table(name = "payment_status_history")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class PaymentStatusHistory {
 
     @Id
@@ -41,38 +46,11 @@ public class PaymentStatusHistory {
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
-    protected PaymentStatusHistory() {
-    }
-
     PaymentStatusHistory(Payment payment, PaymentStatus fromStatus, PaymentStatus toStatus, String reason) {
         this.payment = payment;
         this.fromStatus = fromStatus;
         this.toStatus = toStatus;
         this.reason = reason;
         this.createdAt = Instant.now();
-    }
-
-    public UUID getId() {
-        return id;
-    }
-
-    public Payment getPayment() {
-        return payment;
-    }
-
-    public PaymentStatus getFromStatus() {
-        return fromStatus;
-    }
-
-    public PaymentStatus getToStatus() {
-        return toStatus;
-    }
-
-    public String getReason() {
-        return reason;
-    }
-
-    public Instant getCreatedAt() {
-        return createdAt;
     }
 }

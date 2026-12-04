@@ -1,7 +1,10 @@
 package com.desafio.payments.payment.domain;
 
+import lombok.Getter;
+
 import java.util.UUID;
 
+@Getter
 public class InvalidStatusTransitionException extends RuntimeException {
 
     private final UUID paymentId;
@@ -13,17 +16,5 @@ public class InvalidStatusTransitionException extends RuntimeException {
         this.paymentId = paymentId;
         this.currentStatus = currentStatus;
         this.targetStatus = targetStatus;
-    }
-
-    public UUID getPaymentId() {
-        return paymentId;
-    }
-
-    public PaymentStatus getCurrentStatus() {
-        return currentStatus;
-    }
-
-    public PaymentStatus getTargetStatus() {
-        return targetStatus;
     }
 }

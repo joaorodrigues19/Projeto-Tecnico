@@ -2,9 +2,11 @@ package com.desafio.payments.payment.service;
 
 import com.desafio.payments.gateway.GatewayException;
 import com.desafio.payments.payment.domain.PaymentStatus;
+import lombok.Getter;
 
 import java.util.UUID;
 
+@Getter
 public class PaymentGatewayFailureException extends RuntimeException {
 
     private final UUID paymentId;
@@ -18,21 +20,5 @@ public class PaymentGatewayFailureException extends RuntimeException {
         this.paymentStatus = paymentStatus;
         this.kind = cause.getKind();
         this.retryable = cause.isRetryable();
-    }
-
-    public UUID getPaymentId() {
-        return paymentId;
-    }
-
-    public PaymentStatus getPaymentStatus() {
-        return paymentStatus;
-    }
-
-    public GatewayException.Kind getKind() {
-        return kind;
-    }
-
-    public boolean isRetryable() {
-        return retryable;
     }
 }

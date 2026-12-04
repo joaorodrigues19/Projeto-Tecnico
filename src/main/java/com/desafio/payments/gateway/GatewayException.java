@@ -1,5 +1,8 @@
 package com.desafio.payments.gateway;
 
+import lombok.Getter;
+
+@Getter
 public class GatewayException extends RuntimeException {
 
     public enum Kind {
@@ -23,14 +26,6 @@ public class GatewayException extends RuntimeException {
         super(message, cause);
         this.kind = kind;
         this.upstreamStatus = null;
-    }
-
-    public Kind getKind() {
-        return kind;
-    }
-
-    public Integer getUpstreamStatus() {
-        return upstreamStatus;
     }
 
     public boolean isRetryable() {

@@ -8,12 +8,17 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.time.Instant;
 import java.util.UUID;
 
 @Entity
 @Table(name = "processed_webhook_events")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class ProcessedWebhookEvent {
 
     @Id
@@ -36,22 +41,11 @@ public class ProcessedWebhookEvent {
     @Column(name = "received_at", nullable = false)
     private Instant receivedAt;
 
-    protected ProcessedWebhookEvent() {
-    }
-
     public ProcessedWebhookEvent(String eventId, String eventType, String gatewayPaymentId, WebhookResult result) {
         this.eventId = eventId;
         this.eventType = eventType;
         this.gatewayPaymentId = gatewayPaymentId;
         this.result = result;
         this.receivedAt = Instant.now();
-    }
-
-    public String getEventId() {
-        return eventId;
-    }
-
-    public WebhookResult getResult() {
-        return result;
     }
 }
