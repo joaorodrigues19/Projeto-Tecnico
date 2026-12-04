@@ -274,7 +274,7 @@ Os testes usam H2 em memória (modo PostgreSQL) e um gateway simulado, então n�
 
 - **Ferramentas:** Claude (Anthropic) e Claude Code integrado ao IntelliJ IDEA.
 - **Como foi usado:** para acelerar o desenvolvimento, a IA gerou a versão inicial do projeto (estrutura, regras de pagamento, integração com o gateway, testes automatizados, README e documentação do Swagger) a partir do planejamento feito em conjunto. A partir dela, fui conduzindo os ajustes necessários.
-- **Revisão e validação:** revisei o código e as decisões de design; rodei os 50 testes automatizados (todos passaram); subi a API com PostgreSQL local e testei pessoalmente pelo Swagger com o token real do sandbox: criação de pagamento Pix (201 com `gatewayPaymentId`), consulta, histórico e regras de transição de status (409 em transições inválidas).
+- **Revisão e validação:** revisei o código e as decisões de design; rodei os 52 testes automatizados (todos passaram); subi a API com PostgreSQL local e testei pessoalmente pelo Swagger com o token real do sandbox: criação de pagamento Pix (201 com `gatewayPaymentId`), consulta, histórico e regras de transição de status (409 em transições inválidas).
 
 ## Link da API hospedada
 
