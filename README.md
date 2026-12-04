@@ -25,7 +25,7 @@ Permitir que a loja **crie, consulte e acompanhe pagamentos** com segurança e c
 | Cliente HTTP | Spring `RestClient` com timeouts |
 | Documentação | springdoc-openapi (OpenAPI 3 + Swagger UI) |
 | Testes | JUnit 5, Mockito, MockMvc, MockRestServiceServer, H2 em memória |
-| Execução | Docker e Docker Compose |
+| Execução | Maven Wrapper com PostgreSQL local, ou Docker Compose |
 
 ## Arquitetura
 
@@ -120,8 +120,8 @@ A documentação completa (schemas, exemplos, status HTTP) está no Swagger UI.
 
 ### Pré-requisitos
 
-- **Opção A (recomendada):** Docker e Docker Compose
-- **Opção B:** Java 21, Maven 3.9+ e um PostgreSQL
+- **Opção A:** Docker e Docker Compose
+- **Opção B:** Java 21 e um PostgreSQL 16 (instalado na máquina ou via Docker). O Maven não precisa estar instalado: o projeto inclui o Maven Wrapper (`./mvnw` ou `.\mvnw.cmd`).
 
 ### 1. Configurar as variáveis de ambiente
 
@@ -157,20 +157,36 @@ docker compose up --build
 
 Sobe o PostgreSQL e a API. O Flyway cria as tabelas automaticamente na primeira execução. Os logs da API saem em JSON (formato ECS), com `requestId` em cada linha.
 
-### 2B. Rodar localmente com Maven
+### 2B. Rodar localmente com Maven (sem Docker)
 
-Suba um PostgreSQL (pode ser só o banco do Compose):
+Use um PostgreSQL 16 instalado na máquina e crie o banco (o nome deve ser o de `DB_NAME`):
 
-```bash
-docker compose up -d db
+```sql
+CREATE DATABASE payments;
 ```
 
-Carregue o `.env` e inicie a aplicação:
+Ajuste `DB_USER` e `DB_PASSWORD` no `.env` para um usuário com acesso a esse banco. Se preferir, suba só o banco do Compose com `docker compose up -d db`.
+
+Carregue o `.env` e inicie a aplicação. O Flyway cria as tabelas na primeira execução.
+
+Linux/macOS:
 
 ```bash
 set -a && source .env && set +a
-mvn spring-boot:run
+./mvnw spring-boot:run
 ```
+
+Windows (PowerShell):
+
+```powershell
+Get-Content .env | Where-Object { $_ -match '^\w+=' } | ForEach-Object {
+  $k, $v = $_ -split '=', 2
+  [Environment]::SetEnvironmentVariable($k, $v, 'Process')
+}
+.\mvnw.cmd spring-boot:run
+```
+
+No PowerShell, envie corpos JSON ao `curl.exe` a partir de um arquivo (`--data-binary "@body.json"`), porque as aspas de um JSON passado direto na linha de comando são alteradas.
 
 ### 3. Acessar o Swagger UI
 
@@ -264,8 +280,8 @@ Os testes usam H2 em memória (modo PostgreSQL) e um gateway simulado, então n�
   - geração da estrutura do projeto, das entidades, do serviço, do cliente do gateway, do controller, do webhook e dos testes;
   - redação deste README e das anotações do Swagger.
 - **Finalidade:** acelerar a escrita do código repetitivo (DTOs, anotações OpenAPI, testes) e discutir decisões de design (regras de status, idempotência, tratamento de erros do gateway).
-- **Revisão e validação:** _descreva aqui o que você fez, por exemplo: li todo o código e entendi cada classe; rodei `mvn test` e todos os testes passaram; subi com `docker compose up` e testei os endpoints pelo Swagger com o token real do staging; ajustei X e Y._
+- **Revisão e validação:** _descreva aqui o que você fez, por exemplo: li todo o código e entendi cada classe; rodei `mvn test` e todos os testes passaram; subi a API com `.\mvnw.cmd spring-boot:run` usando o PostgreSQL 16 instalado no Windows (sem Docker) e testei os endpoints pelo Swagger e com cURL usando o token real do staging; ajustei X e Y._
 
 ## Link da API hospedada
 
-Não há deploy público. A API roda localmente via Docker Compose.
+Não há deploy público. A API roda localmente: foi validada com o Maven Wrapper e um PostgreSQL 16 instalado na máquina (seção 2B), mas também pode ser executada via Docker Compose (seção 2A).
