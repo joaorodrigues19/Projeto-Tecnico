@@ -116,11 +116,8 @@ public class Payment {
         return payment;
     }
 
-    public boolean transitionTo(PaymentStatus target, String reason) {
+    public void transitionTo(PaymentStatus target, String reason) {
         Objects.requireNonNull(target, "target");
-        if (target == status) {
-            return false;
-        }
         if (!status.canTransitionTo(target)) {
             throw new InvalidStatusTransitionException(id, status, target);
         }
@@ -131,7 +128,6 @@ public class Payment {
         } else if (target == PaymentStatus.PENDING) {
             failureReason = null;
         }
-        return true;
     }
 
     public void ensureCanTransitionTo(PaymentStatus target) {

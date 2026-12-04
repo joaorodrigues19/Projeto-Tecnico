@@ -126,14 +126,18 @@ public class PaymentService {
     }
 
     public boolean applyGatewayStatus(Payment payment, PaymentStatus target, String reason) {
+        if (payment.getStatus() == target) {
+            log.info("Webhook ignorado: pagamento {} já está {}", payment.getId(), target);
+            return false;
+        }
         if (!payment.getStatus().canTransitionTo(target)) {
             log.warn("Webhook ignorado: pagamento {} está {} e não pode ir para {}",
                     payment.getId(), payment.getStatus(), target);
             return false;
         }
-        boolean changed = payment.transitionTo(target, reason);
+        payment.transitionTo(target, reason);
         paymentRepository.save(payment);
-        return changed;
+        return true;
     }
 
     private Payment submitToGateway(Payment payment, SimulatedStatus simulatedStatus) {
@@ -155,10 +159,12 @@ public class PaymentService {
             p.registerGatewayData(response.id(), response.pixCode());
             PaymentStatus gatewayStatus = GatewayStatusMapper.toPaymentStatus(response.status())
                     .orElse(PaymentStatus.PENDING);
-            if (p.getStatus().canTransitionTo(gatewayStatus)) {
-                p.transitionTo(gatewayStatus, "Status informado pelo gateway na criação");
-            } else if (gatewayStatus != p.getStatus()) {
-                log.warn("Status '{}' do gateway ignorado para o pagamento {}", response.status(), id);
+            if (gatewayStatus != p.getStatus()) {
+                if (p.getStatus().canTransitionTo(gatewayStatus)) {
+                    p.transitionTo(gatewayStatus, "Status informado pelo gateway na criação");
+                } else {
+                    log.warn("Status '{}' do gateway ignorado para o pagamento {}", response.status(), id);
+                }
             }
             return paymentRepository.save(p);
         });

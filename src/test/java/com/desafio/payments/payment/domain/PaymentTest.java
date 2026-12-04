@@ -51,12 +51,12 @@ class PaymentTest {
     }
 
     @Test
-    void transitionToSameStatusIsNoOp() {
+    void transitionToSameStatusIsRejected() {
         Payment payment = newPayment();
 
-        boolean changed = payment.transitionTo(PaymentStatus.PENDING, "de novo");
-
-        assertThat(changed).isFalse();
+        assertThatThrownBy(() -> payment.transitionTo(PaymentStatus.PENDING, "de novo"))
+                .isInstanceOf(InvalidStatusTransitionException.class);
+        assertThat(payment.getStatus()).isEqualTo(PaymentStatus.PENDING);
         assertThat(payment.getHistory()).hasSize(1);
     }
 
