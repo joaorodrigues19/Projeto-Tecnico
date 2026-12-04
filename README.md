@@ -250,7 +250,7 @@ Enviar o mesmo evento de novo retorna `DUPLICATE`, e o status não é aplicado d
 ## Testes
 
 ```bash
-mvn test
+.\mvnw.cmd test
 ```
 
 Os testes usam H2 em memória (modo PostgreSQL) e um gateway simulado, então não precisam de banco, Docker nem token. Eles cobrem:
@@ -272,15 +272,9 @@ Os testes usam H2 em memória (modo PostgreSQL) e um gateway simulado, então n�
 
 ## Uso de inteligência artificial
 
-> **Revise e ajuste esta seção com as suas palavras antes de entregar.**
-
-- **Ferramenta:** Claude (Anthropic), usado pelo Claude in Chrome.
-- **Etapas em que foi usado:**
-  - leitura do enunciado e da documentação do Gateway Juntos Se Faz, e planejamento da solução;
-  - geração da estrutura do projeto, das entidades, do serviço, do cliente do gateway, do controller, do webhook e dos testes;
-  - redação deste README e das anotações do Swagger.
-- **Finalidade:** acelerar a escrita do código repetitivo (DTOs, anotações OpenAPI, testes) e discutir decisões de design (regras de status, idempotência, tratamento de erros do gateway).
-- **Revisão e validação:** _descreva aqui o que você fez, por exemplo: li todo o código e entendi cada classe; rodei `mvn test` e todos os testes passaram; subi a API com `.\mvnw.cmd spring-boot:run` usando o PostgreSQL 16 instalado no Windows (sem Docker) e testei os endpoints pelo Swagger e com cURL usando o token real do staging; ajustei X e Y._
+- **Ferramentas:** Claude (Anthropic) e Claude Code integrado ao IntelliJ IDEA.
+- **Como foi usado:** para acelerar o desenvolvimento, a IA gerou a versão inicial do projeto (estrutura, regras de pagamento, integração com o gateway, testes automatizados, README e documentação do Swagger) a partir do planejamento feito em conjunto. A partir dela, fui conduzindo os ajustes necessários.
+- **Revisão e validação:** revisei o código e as decisões de design; rodei os 50 testes automatizados (todos passaram); subi a API com PostgreSQL local e testei pessoalmente pelo Swagger com o token real do sandbox: criação de pagamento Pix (201 com `gatewayPaymentId`), consulta, histórico e regras de transição de status (409 em transições inválidas).
 
 ## Link da API hospedada
 
